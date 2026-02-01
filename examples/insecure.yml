@@ -1,0 +1,34 @@
+name: Insecure CI
+
+on:
+  pull_request_target:
+    types: [opened, synchronize]
+  workflow_dispatch:
+    inputs:
+      deploy_env:
+        description: 'Environment'
+        required: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - uses: some-org/untrusted-action@main
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Run tests
+        run: |
+          echo "PR title: ${{ github.event.pull_request.title }}"
+          echo "Author: ${{ github.event.pull_request.body }}"
+          echo "${{ secrets.MY_SECRET }}"
+          echo "Deploying to ${{ github.event.inputs.deploy_env }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: build
+          path: .
